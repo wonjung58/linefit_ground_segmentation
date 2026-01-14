@@ -1,25 +1,23 @@
 #include <Lidar/Lshapefitting/Lshapefitting.hpp>
 
-struct LshapefittingProcess
+class LshapefittingProcess
 {
-    void Calculate_Process (LidarCluster& st_LidarCluster);
+    public:
+        LshapefittingProcess() {};
+        
+        static bool SortingPoints (const Point2D& p1, const Point2D& p2);
 
-    // -----------------------------------------------------------------------------
+        double CrossProduct (const Point2D& p1, const Point2D& p2, const Point2D& p3);
+        
+        vector <Point2D> Calculate_ConvexHull (vector<Point2D>& vec_Points);
 
-    static bool SortingPoints (const Point2D& a, const Point2D& b);
+        double Calculate_Closeness (const vector<Point2D>& vec_Points,
+                                    const vector<Point2D>& vec_Convexhull_Points,
+                                    float& BestTheta,
+                                    float& BestAobb,
+                                    float& BestMinX, float& BestMaxX, float& BestMinY, float& BestMaxY); 
 
-    double CrossProduct (const Point2D& p1, const Point2D& p2, const Point2D& p3);
-    
-    // calculate convex 반환값을 뭐라고 해야하노 -> convex_hull 이루는 정점 집합
-    vector <Point2D> Calculate_ConvexHull (vector<Point2D>& vec_Points);
-
-    // calculate closeness 반환값은 시그마 1/d 한 beta? 
-    double Calculate_Closeness (const vector<Point2D>& vec_Points,
-                                const vector<Point2D>& vec_Convexhull_Points, // (vec) convexhull 1개에 들어있는 points
-                                float& BestTheta,
-                                float& BestAobb,
-                                float& BestMinX, float& BestMaxX, float& BestMinY, float& BestMaxY); // 파라미터 좀 의문
-
+        void Calculate_Process (LidarCluster& st_LidarCluster);
 };
 
 // ========================================================================
@@ -27,10 +25,14 @@ struct LshapefittingProcess
 // ========================================================================
 
 // -----------------------   x, y 오름차순 정렬 함수  --------------------------
-bool LshapefittingProcess::SortingPoints(const Point2D& a, const Point2D& b) 
+bool LshapefittingProcess::SortingPoints(const Point2D& p1, const Point2D& p2) 
 {
-    if (a.x == b.x) return a.y < b.y;
-    return a.x < b.x;
+    if (p1.x == p2.x) {
+        return p1.y < p2.y;
+    }
+    else {
+        return p1.x < p2.x;
+    }
 }
 
 // ----------------------------- 외적 계산 함수 --------------------------------
@@ -62,7 +64,8 @@ vector <Point2D> LshapefittingProcess::Calculate_ConvexHull (vector<Point2D>& ve
     }
 
     // 3. upper Hull 계산
-    size_t lower_size = vec_Convexhull_Points.size();
+    int lower_size = vec_Convexhull_Points.size();
+
     for (int i = (int)vec_Points.size() - 2; i >= 0; --i) {
         while (vec_Convexhull_Points.size() > lower_size) {
             if (CrossProduct(vec_Convexhull_Points[vec_Convexhull_Points.size() - 2], vec_Convexhull_Points.back(), vec_Points[i]) <= 0) 
@@ -107,7 +110,7 @@ double LshapefittingProcess::Calculate_Closeness (
     float MaxBeta = -1e9;
     const float d0 = 0.1f;
 
-    int HullSize = (int)vec_Convexhull_Points.size();
+    int HullSize = (int) vec_Convexhull_Points.size();
     int PointSize = (int)vec_Points.size();
 
     for (int i = 0; i < HullSize; i++)
@@ -118,8 +121,8 @@ double LshapefittingProcess::Calculate_Closeness (
         Point2D p2 = vec_Convexhull_Points[(i + 1) % HullSize]; // p1 바로 다음 점
         float theta = atan2(p2.y - p1.y, p2.x - p1.x);
 
-        float f64_Cos = cos(-theta);
-        float f64_Sin = sin(-theta);
+        float Cos = cos(-theta);
+        float Sin = sin(-theta);
 
         float min_x = 1e9, max_x = -1e9;
         float min_y = 1e9, max_y = -1e9;
@@ -129,8 +132,8 @@ double LshapefittingProcess::Calculate_Closeness (
         // 2. 클러스터의 모든 점을 edge의 theta로 회전시켜 경계값(min/max) 찾기
         for (int j = 0; j < PointSize; j++)
         {
-            float rotated_x = vec_Points[j].x * f64_Cos - vec_Points[j].y * f64_Sin;
-            float rotated_y = vec_Points[j].x * f64_Sin + vec_Points[j].y * f64_Cos;
+            float rotated_x = vec_Points[j].x * Cos - vec_Points[j].y * Sin;
+            float rotated_y = vec_Points[j].x * Sin + vec_Points[j].y * Cos;
             vec_Rotated_Points.push_back({rotated_x, rotated_y});
 
             min_x = min(min_x, rotated_x);
@@ -243,7 +246,7 @@ void LshapefittingProcess::Calculate_Process (LidarCluster& st_LidarCluster)
     Ahull = abs(Ahull) * 0.5;
 
     // =========================
-    // 4.5. Convex Hull closeness
+    // 4. Convex Hull closeness
     // =========================
     float BestTheta = 0.0;
     float BestAobb = 0.0;
@@ -251,7 +254,7 @@ void LshapefittingProcess::Calculate_Process (LidarCluster& st_LidarCluster)
     float Beta = Calculate_Closeness(vec_Points, vec_Convexhull_P, BestTheta, BestAobb, BestMinX, BestMaxX, BestMinY, BestMaxY);
 
     // =========================
-    // 6. Convex Hull closeness
+    // 5. Convex Hull closeness
     // =========================
     // Ahull/Aobb+abs = 감마(theta)
     const float d0 = 0.1f;
@@ -261,24 +264,26 @@ void LshapefittingProcess::Calculate_Process (LidarCluster& st_LidarCluster)
 
     st_LidarCluster.vec_Corners.resize(4);
     
-    // 0. 축정렬한 점을 - theta 만큼 다시 원상복귀하기 위해
+    // 축정렬한 점을 - theta 만큼 다시 원상복귀하기 위해
     st_LidarCluster.theta = BestTheta;
     st_LidarCluster.rotate_rect_min_x = BestMinX;
     st_LidarCluster.rotate_rect_max_x = BestMaxX;
     st_LidarCluster.rotate_rect_min_y = BestMinY;
     st_LidarCluster.rotate_rect_max_y = BestMaxY;
 
-    float local_corners [4][2] = {
-                            {BestMinX, BestMinY},
-                            {BestMinX, BestMaxY},
-                            {BestMaxX, BestMaxY},
-                            {BestMaxX, BestMinY}
-                        };
-
     float Cos = cos(BestTheta);
     float Sin = sin(BestTheta);
 
-    for (int i = 0; i < 4; i++) {
+    float local_corners [4][2] = 
+    {
+        {BestMinX, BestMinY},
+        {BestMinX, BestMaxY},
+        {BestMaxX, BestMaxY},
+        {BestMaxX, BestMinY}
+    };
+
+    for (int i = 0; i < 4; i++) 
+    {
         float lx = local_corners[i][0]; 
         float ly = local_corners[i][1];
         float global_x = lx * Cos - ly * Sin;
@@ -290,9 +295,9 @@ void LshapefittingProcess::Calculate_Process (LidarCluster& st_LidarCluster)
 }
 
 
-// ===============================================================
+// ===============================================================================
 // 여러 클러스터 돌면서 convex hull의 전체 후보 각도에 대해 직사각형 계산하고, 최적의 직사각형 피팅
-// ===============================================================
+// ===============================================================================
 
 void LShapeFitting (Lidar& st_Lidar)
 {

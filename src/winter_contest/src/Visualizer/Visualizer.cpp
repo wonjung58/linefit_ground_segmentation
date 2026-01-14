@@ -88,9 +88,9 @@ vector<Detection> ClusterInfo (
 
     // ================ 가드레일, 건물, 극소형 장애물 제거 위해 ==============
     // 1. 크기 계산
-    float size_x = max_x - min_x;
-    float size_y = max_y - min_y;
-    float size_z = max_z - min_z;
+    // float size_x = max_x - min_x;
+    // float size_y = max_y - min_y;
+    // float size_z = max_z - min_z;
 
     // 2. 구조물 필터링 조건
     // if (size_x > max_limit || size_y > max_limit) continue;
@@ -182,18 +182,16 @@ void PublishOBBLineStrip (const ros::Publisher &pub_bounding_box,
     {
         const LidarCluster& cluster = st_Lidar.vec_clusters[i];
         
-        // 데이터가 비어있으면 스킵
         if (cluster.pcl_cluster_point->empty()) continue;
 
         // OBB 기준 실제 크기 계산
-        float rotate_size_x = cluster.rotate_rect_max_x - cluster.rotate_rect_min_x;
-        float rotate_size_y = cluster.rotate_rect_max_y - cluster.rotate_rect_min_y;
-        float rotate_size_z = cluster.max_z - cluster.min_z;
+        // float rotate_size_x = cluster.rotate_rect_max_x - cluster.rotate_rect_min_x;
+        // float rotate_size_y = cluster.rotate_rect_max_y - cluster.rotate_rect_min_y;
+        // float rotate_size_z = cluster.max_z - cluster.min_z;
 
         // if (size_x > max_limit || size_y > max_limit) continue; // 너무 긴 가드레일이나 건물
         // if (rotate_size_z < min_limit) continue;                       // 바닥 노이즈
 
-        // 3. 마커 생성 (필터를 통과한 경우에만)
         visualization_msgs::Marker m;
         m.header = header;
         m.header.frame_id = "Lidar3D";

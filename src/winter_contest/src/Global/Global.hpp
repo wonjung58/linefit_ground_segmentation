@@ -39,71 +39,19 @@
 #include <tf2_sensor_msgs/tf2_sensor_msgs.h>
 #include <geometry_msgs/TransformStamped.h>
 
-// =================refactoring==================
-
-
 using namespace std;
 
 // ========================= Type ========================= //
-typedef unsigned char uint8;
-typedef unsigned short uint16;
-typedef unsigned int uint32;
-typedef uint64_t uint64;
-typedef short int16;
-typedef int int32;
-typedef float float32;
-typedef double float64;
-typedef char char8;
+// typedef unsigned char uint8;
+// typedef unsigned short uint16;
+// typedef unsigned int uint32;
+// typedef uint64_t uint64;
+// typedef short int16;
+// typedef int int32;
+// typedef float float32;
+// typedef double float64;
+// typedef char char8;
 
-// ========================================
-// Detection 구조체 (3D AABB)
-// ========================================
-struct Detection {
-
-  // -------------- AABB -----------------
-  int id{0};
-  int num_points; // 클러스터 내 포인트 개수
-  ros::Time stamp; // 메시지 타임 스탬프
-
-  Eigen::Vector3f min_pt{0,0,0};
-  Eigen::Vector3f max_pt{0,0,0};
-  Eigen::Vector3f centroid{0,0,0};
-  Eigen::Vector3f size{0,0,0};
-  // costmap에 박스를 3D로 굳이 표현할 필요는 없잖아?
-  // 오히려 2D로 표현하는 게 연산량도 줄이고 ㅇㅇ
-
-  // -------------- OBB ------------------
-  // OBB를 costmap에 Eigen::Vector3f 가 아니라 float로 x, y 좌표를 주면?
-  // vector<Point2D> vec_Corners;
-  
-};
-
-// ========================================
-// Costmap 파라미터
-// ========================================
-struct CostmapParams {
-  float resolution = 0.05f;
-  float width = 50.0f;
-  float height = 50.0f;
-  int8_t unknown_cost = -1;
-  int8_t free_cost = 0;
-  int8_t obstacle_cost = 100;
-  float inflation_radius = 0.0f;
-};
-
-// ========================================
-// 런타임 상태 (프레임마다 갱신)
-// ========================================
-struct CostmapState {
-  bool tf_ok{false};
-  sensor_msgs::PointCloud2 baselink_cloud;
-  std::vector<Detection> detections;
-  nav_msgs::OccupancyGrid costmap;
-};
-
-// =========================================
-// convex hull
-// =========================================
 struct Point2D 
 {
     double x;
@@ -158,6 +106,30 @@ struct LidarCluster
     float max_z;
 };
 
+// ========================================
+// costmap_3D AABB
+// ========================================
+struct Detection {
+
+  // -------------- AABB -----------------
+  int id{0};
+  int num_points; // 클러스터 내 포인트 개수
+  ros::Time stamp; // 메시지 타임 스탬프
+
+  Eigen::Vector3f min_pt{0,0,0};
+  Eigen::Vector3f max_pt{0,0,0};
+  Eigen::Vector3f centroid{0,0,0};
+  Eigen::Vector3f size{0,0,0};
+
+  // -------------- OBB ------------------
+  // OBB를 costmap에 Eigen::Vector3f 가 아니라 float로 x, y 좌표를 주면?
+  LidarCluster st_LidarCluster; 
+  // -> st_LidarCluster.vec_Corners 에 obb 위치 저장되어 있음
+  
+  // Eigen::Vector3f vec_obb_corners[4];
+  
+};
+
 struct Lidar
 {
     LidarParam st_LidarParam;
@@ -200,6 +172,29 @@ struct Lidar
       pcl_euclidean_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
 
     }
+};
+
+// ========================================
+// Costmap 파라미터
+// ========================================
+struct CostmapParams {
+  float resolution = 0.05f;
+  float width = 50.0f;
+  float height = 50.0f;
+  int8_t unknown_cost = -1;
+  int8_t free_cost = 0;
+  int8_t obstacle_cost = 100;
+  float inflation_radius = 0.0f;
+};
+
+// ========================================
+// 런타임 상태 (프레임마다 갱신)
+// ========================================
+struct CostmapState {
+  bool tf_ok{false};
+  sensor_msgs::PointCloud2 baselink_cloud;
+  std::vector<Detection> detections;
+  nav_msgs::OccupancyGrid costmap;
 };
 
 #endif // GLOBAL_HPP

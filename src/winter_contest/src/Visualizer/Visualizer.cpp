@@ -20,7 +20,7 @@ void PublishPointCloud (const ros::Publisher& pub,
 // ===============================================================================
 
 void PublishCluster(const ros::Publisher& pub, 
-                    const std::vector<LidarCluster>& vec_clusters, 
+                    const vector<LidarCluster>& vec_clusters, 
                     const std_msgs::Header& header)
 {
     if (vec_clusters.empty()) return;
@@ -34,7 +34,7 @@ void PublishCluster(const ros::Publisher& pub,
         uint8_t g = (i * 150) % 255;
         uint8_t b = (i * 210) % 255;
 
-        for (const auto& pt_in : vec_clusters[i].pcl_cluster_point->points)
+        for (const pcl::PointXYZI& pt_in : vec_clusters[i].pcl_cluster_point->points)
         {
             pcl::PointXYZRGB pt_out;
             pt_out.x = pt_in.x;
@@ -67,11 +67,11 @@ vector<Detection> ClusterInfo (
   // const float max_limit = 9.0f; // 6m 이상 제외
 
   // =========== 장애물이 아닌 클러스터 제거 ==============
-  const float min_limit = 0.1f; 
+//   const float min_limit = 0.1f; 
 
   for (int i = 0; i < (int)vec_clusters.size(); ++i) {
 
-    const auto& cluster_cloud = vec_clusters[i].pcl_cluster_point;
+    const pcl::PointCloud<pcl::PointXYZI>::Ptr& cluster_cloud = vec_clusters[i].pcl_cluster_point;
     if (cluster_cloud->empty()) continue;
 
     float min_x =  numeric_limits<float>::infinity();
@@ -81,9 +81,9 @@ vector<Detection> ClusterInfo (
     float max_y = -numeric_limits<float>::infinity();
     float max_z = -numeric_limits<float>::infinity();
 
-    for (const auto& p : *cluster_cloud) {
-      min_x = std::min(min_x, p.x); min_y = std::min(min_y, p.y); min_z = std::min(min_z, p.z);
-      max_x = std::max(max_x, p.x); max_y = std::max(max_y, p.y); max_z = std::max(max_z, p.z);
+    for (const pcl::PointXYZI& p : *cluster_cloud) {
+      min_x = min(min_x, p.x); min_y = min(min_y, p.y); min_z = min(min_z, p.z);
+      max_x = max(max_x, p.x); max_y = max(max_y, p.y); max_z = max(max_z, p.z);
     }
 
     // ================ 가드레일, 건물, 극소형 장애물 제거 위해 ==============
@@ -94,7 +94,7 @@ vector<Detection> ClusterInfo (
 
     // 2. 구조물 필터링 조건
     // if (size_x > max_limit || size_y > max_limit) continue;
-    if (size_z < min_limit) continue;
+    // if (size_z < min_limit) continue;
     // ================================================================
 
     Detection d;
@@ -129,7 +129,7 @@ void PublishBoundingBox (const ros::Publisher &pub_bounding_box,
 
     vector<Detection> vec_aabb = ClusterInfo(st_Lidar.vec_clusters, header);
 
-    for (const auto &d : vec_aabb) {
+    for (const Detection &d : vec_aabb) {
         visualization_msgs::Marker m;
         m.header.frame_id = "Lidar3D";
         m.header.stamp = d.stamp;
@@ -145,9 +145,9 @@ void PublishBoundingBox (const ros::Publisher &pub_bounding_box,
         m.pose.orientation.w = 1.0;
 
         // 크기 설정 (Size)
-        m.scale.x = std::max(0.1f, d.size.x());
-        m.scale.y = std::max(0.1f, d.size.y());
-        m.scale.z = std::max(0.1f, d.size.z());
+        m.scale.x = max(0.1f, d.size.x());
+        m.scale.y = max(0.1f, d.size.y());
+        m.scale.z = max(0.1f, d.size.z());
 
         // 색상 설정 (초록색 반투명 예시)
         m.color.r = 0.0f; m.color.g = 1.0f; m.color.b = 0.0f;
@@ -176,11 +176,11 @@ void PublishOBBLineStrip (const ros::Publisher &pub_bounding_box,
 
     // 필터링 임계값 설정
     // const float max_limit = 9.0f; // 6m 이상 구조물 제외
-    const float min_limit = 0.1f; // 너무 작은 노이즈 제외
+    // const float min_limit = 0.1f; // 너무 작은 노이즈 제외
 
     for (size_t i = 0; i < st_Lidar.vec_clusters.size(); ++i) 
     {
-        const auto& cluster = st_Lidar.vec_clusters[i];
+        const LidarCluster& cluster = st_Lidar.vec_clusters[i];
         
         // 데이터가 비어있으면 스킵
         if (cluster.pcl_cluster_point->empty()) continue;
@@ -191,7 +191,7 @@ void PublishOBBLineStrip (const ros::Publisher &pub_bounding_box,
         float rotate_size_z = cluster.max_z - cluster.min_z;
 
         // if (size_x > max_limit || size_y > max_limit) continue; // 너무 긴 가드레일이나 건물
-        if (rotate_size_z < min_limit) continue;                       // 바닥 노이즈
+        // if (rotate_size_z < min_limit) continue;                       // 바닥 노이즈
 
         // 3. 마커 생성 (필터를 통과한 경우에만)
         visualization_msgs::Marker m;

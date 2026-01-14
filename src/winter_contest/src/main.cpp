@@ -13,7 +13,7 @@ ros::Publisher pub_cluster_all;
 ros::Publisher pub_bounding_box;
 ros::Publisher pub_OBB_bounding_box;
 
-ros::Publisher pub_costmap;
+// ros::Publisher pub_costmap;
 
 ros::Subscriber sub;
 

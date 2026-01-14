@@ -74,7 +74,7 @@ struct Detection {
 
   // -------------- OBB ------------------
   // OBB를 costmap에 Eigen::Vector3f 가 아니라 float로 x, y 좌표를 주면?
-  vector<Point2D> vec_Corners;
+  // vector<Point2D> vec_Corners;
   
 };
 
@@ -110,19 +110,12 @@ struct Point2D
     double y;
 };
 
-struct Rectangle 
-{
-    Eigen::Vector2d corners[4];
-    double heading;
-    double score;
-};
-
 struct LidarParam
 {
     // lidar prefilter
     float min_height = -10.0f; // ransac에 방해되지 않도록
     float max_height = 5.0f;
-    float lidar_range = 25.0f; //25.0f
+    float lidar_range = 25.0f;
 
     // ego 제거 ROI (cropbox) 
     float ego_xmin = - 1.0f; 
@@ -137,11 +130,11 @@ struct LidarParam
 
     // RANSAC
     float ransac_dist_thresh = 0.30f; // 평면에서 0.30m 이내면 지면(inlier)로 간주
-    float ransac_eps_angle_deg = 12.0f; // 지면 평면의 법선이 z축에서 10도 이내면 지면으로 인정 ==> 약간 기울어진 도로도 지면으로 인식 / 경사로/언덕이 있으면 조금 더 키워야 할 수도 있음(예: 15~20)
+    float ransac_eps_angle_deg = 12.0f; // 지면 평면의 법선이 z축에서 10도 이내면 지면으로 인정 
     int ransac_max_iter = 200; 
 
     // clustering
-    float euclidean_tolerance = 0.8f; // 점과 점이 0.4m 이내면 같은 클러스터로 연결
+    float euclidean_tolerance = 0.8f; 
     int euclidean_min_size = 5;
     int euclidean_max_size = 2000; 
 
@@ -150,7 +143,7 @@ struct LidarParam
 // Lshapefitting 사용 struct
 struct LidarCluster
 {
-    pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_cluster_point; // 포인트 클라우드를 담은 클러스터 1개
+    pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_cluster_point; // 포인트 클라우드 클러스터 1개
 
     vector<Point2D> vec_Corners; // obb 직사각형 위치 
 
@@ -170,15 +163,14 @@ struct Lidar
     LidarParam st_LidarParam;
     LidarCluster st_LidarCluster;
     
-    // PCL PointCloud
     pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_input_cloud;
 
     // ========================
     // vector 객체 정보
     // ========================
 
-    vector<LidarCluster> vec_clusters; // 포인트 클라우드 클러스터 묶음
-    vector<Detection> vec_aabb; // 포인트 클라우드 클러스터 묶음
+    vector<LidarCluster> vec_clusters; // 포인트 클라우드 클러스터
+    vector<Detection> vec_aabb;
 
 
     // ========================
@@ -194,19 +186,18 @@ struct Lidar
     pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_ransac_cloud;
     pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_euclidean_cloud;
 
-    // Constructor
     Lidar()
     {
-        pcl_input_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
+      pcl_input_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
 
-        pcl_filterheight_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
-        pcl_filterrange_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
+      pcl_filterheight_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
+      pcl_filterrange_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
 
-        pcl_cropbox_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
-        pcl_voxel_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
+      pcl_cropbox_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
+      pcl_voxel_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
 
-        pcl_ransac_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
-        pcl_euclidean_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
+      pcl_ransac_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
+      pcl_euclidean_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
 
     }
 };

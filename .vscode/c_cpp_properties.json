@@ -12,6 +12,9 @@
         "/home/autonav/aim_ws/src/racecar/ackermann_cmd_mux/include/**",
         "/home/autonav/aim_ws/src/lattice_planner_morai/include/**",
         "/home/autonav/catkin_ws/src/lidar/include/**",
+        "/home/autonav/catkin_ws/src/winter_contest/src/**",
+        "/home/autonav/catkin_ws/src/**",
+
         "/usr/include/**"
       ],
       "name": "ROS",

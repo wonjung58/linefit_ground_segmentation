@@ -1,5 +1,7 @@
 #include <Lidar/LidarProcess/LidarProcess.hpp>
 
+MultiObjectTracker g_tracker;
+
 void LidarProcess(Lidar& st_Lidar) 
 {
     FilterHeight(st_Lidar);
@@ -10,7 +12,8 @@ void LidarProcess(Lidar& st_Lidar)
     Euclidean(st_Lidar);
     LShapeFitting(st_Lidar);
 
-
+    double current_time = ros::Time::now().toSec();
+    g_tracker.updateTracks(st_Lidar, current_time);
     // =============================================================================
     // costmap
     // =============================================================================

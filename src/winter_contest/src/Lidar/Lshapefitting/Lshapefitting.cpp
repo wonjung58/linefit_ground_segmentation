@@ -274,6 +274,7 @@ void LshapefittingProcess::Calculate_Process (LidarCluster& st_LidarCluster)
     float Cos = cos(BestTheta);
     float Sin = sin(BestTheta);
 
+    // OBB 네 꼭짓점 위치 계산
     float local_corners [4][2] = 
     {
         {BestMinX, BestMinY},
@@ -284,14 +285,24 @@ void LshapefittingProcess::Calculate_Process (LidarCluster& st_LidarCluster)
 
     for (int i = 0; i < 4; i++) 
     {
-        float lx = local_corners[i][0]; 
-        float ly = local_corners[i][1];
-        float global_x = lx * Cos - ly * Sin;
-        float global_y = lx * Sin + ly * Cos;
+        float local_x = local_corners[i][0]; 
+        float local_y = local_corners[i][1];
+        float global_x = local_x * Cos - local_y * Sin;
+        float global_y = local_x * Sin + local_y * Cos;
 
         st_LidarCluster.vec_Corners[i].x = global_x;
         st_LidarCluster.vec_Corners[i].y = global_y;
     }
+
+    // OBB 중심점, width, length 계산
+    float local_centroid_x = (BestMinX + BestMaxX) / 2.0f;
+    float local_centroid_y = (BestMinY + BestMaxY) / 2.0f;
+
+    st_LidarCluster.centroid_x = local_centroid_x * Cos - local_centroid_y * Sin;
+    st_LidarCluster.centroid_y = local_centroid_x * Sin + local_centroid_y * Cos;
+
+    st_LidarCluster.width = BestMaxX - BestMinX;
+    st_LidarCluster.length = BestMaxY - BestMinY;
 }
 
 
@@ -309,5 +320,46 @@ void LShapeFitting (Lidar& st_Lidar)
         if (vec_Clusters[i].pcl_cluster_point->size() < 3) continue;
         func_Process.Calculate_Process(vec_Clusters[i]);
     }
+
+    // // 2. 칼만 필터 업데이트를 위한 데이터 변환 (LidarCluster -> ForKalman)
+    // std::vector<ForKalman> detections;
+    // for (int i = 0; i < vec_Clusters.size(); i++)
+    // {
+    //     ForKalman det;
+    //     det.x = vec_Clusters[i].center_x;
+    //     det.y = vec_Clusters[i].center_y;
+    //     det.yaw = vec_Clusters[i].theta;
+    //     det.w = vec_Clusters[i].width;
+    //     det.l = vec_Clusters[i].length;
+    //     det.cluster_idx = i; // 원본 인덱스 저장
+    //     detections.push_back(det);
+    // }
+
+    // // 3. 칼만 필터 트래킹 실행 (현재 시간 timestamp 필요)
+    // double current_time = /* 현재 시스템 시간 또는 센서 시간 */;
+    // g_tracker.updateTracks(detections, current_time);
+
+    // // 4. 트래커의 결과를 다시 LidarCluster 구조체에 반영
+    // // 트래커 내부에 저장된 ID와 속도 정보를 원본 클러스터에 매칭
+    // for (auto& track : g_tracker.tracks)
+    // {
+    //     // track.last_cluster_idx 등을 활용하거나 
+    //     // 가장 가까운 클러스터를 찾아 ID와 속도를 부여
+    //     for (auto& cluster : vec_Clusters)
+    //     {
+    //         float dist = sqrt(pow(cluster.center_x - track.x(0), 2) + 
+    //                           pow(cluster.center_y - track.x(1), 2));
+            
+    //         if (dist < 0.5) { // 50cm 이내면 동일 객체로 판단
+    //             cluster.id = track.id;
+    //             cluster.velocity = track.x(3); // EKF로 추정된 선속도
+    //             cluster.is_updated = true;
+                
+    //             // 필터링된 값으로 좌표 보정 (선택 사항)
+    //             // cluster.center_x = track.x(0); 
+    //             // cluster.center_y = track.x(1);
+    //         }
+    //     }
+    // }
 
 }

@@ -134,19 +134,23 @@ catkin_package(
 ## Specify additional locations of header files
 ## Your package locations should be listed before other locations
 include_directories(
-  include
+  ${CMAKE_CURRENT_SOURCE_DIR}include
   ${catkin_INCLUDE_DIRS}
   ${PCL_INCLUDE_DIRS}
   ${EIGEN3_INCLUDE_DIRS}
   
-  src
-  src/Global/
-  src/Visualizer/
-  src/Lidar/RoiVoxel
-  src/Lidar/Ransac
-  src/Lidar/Euclidean
-  src/Lidar/Lshapefitting
-  src/Lidar/LidarProcess
+  # src 폴더 자체를 추가해야 <Lidar/Kalman/Kalman.hpp> 경로 탐색이 시작됩니다.
+  ${CMAKE_CURRENT_SOURCE_DIR}/src
+  
+  # 개별 하위 폴더들 (혹시 모를 의존성을 위해 유지)
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/Global
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/Visualizer
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/Lidar/RoiVoxel
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/Lidar/Ransac
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/Lidar/Euclidean
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/Lidar/Lshapefitting
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/Lidar/Kalman
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/Lidar/LidarProcess
 )
 
 add_definitions(${PCL_DEFINITIONS})
@@ -173,6 +177,7 @@ add_executable(winter_contest
   src/Lidar/Ransac/Ransac.cpp 
   src/Lidar/Euclidean/Euclidean.cpp 
   src/Lidar/Lshapefitting/Lshapefitting.cpp 
+  src/Lidar/Kalman/Kalman.cpp
   src/Lidar/LidarProcess/LidarProcess.cpp 
 )
 

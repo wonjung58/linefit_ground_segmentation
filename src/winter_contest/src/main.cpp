@@ -12,6 +12,7 @@ ros::Publisher pub_ransac;
 ros::Publisher pub_cluster_all;
 ros::Publisher pub_bounding_box;
 ros::Publisher pub_OBB_bounding_box;
+ros::Publisher pub_kalman;
 
 // ros::Publisher pub_costmap;
 
@@ -31,6 +32,8 @@ void LidarCallback (const sensor_msgs::PointCloud2ConstPtr& msg)
     PublishCluster (pub_cluster_all, st_Lidar.vec_clusters, msg -> header);
     PublishBoundingBox (pub_bounding_box, st_Lidar, msg -> header);
     PublishOBBLineStrip (pub_OBB_bounding_box, st_Lidar, msg -> header);
+
+    PublishKalman(pub_kalman, g_tracker.vec_KalmanDetections, msg->header);
 }
 
 int main(int argc, char** argv)
@@ -47,6 +50,8 @@ int main(int argc, char** argv)
     pub_cluster_all = nh.advertise<sensor_msgs::PointCloud2>("/cluster", 1);
     pub_bounding_box = nh.advertise<visualization_msgs::MarkerArray>("/aabb", 1);
     pub_OBB_bounding_box = nh.advertise<visualization_msgs::MarkerArray>("/obb", 1);
+
+    pub_kalman = nh.advertise<visualization_msgs::MarkerArray>("/kalman", 1);
 
     sub = nh.subscribe("/lidar3D", 1, LidarCallback);
 

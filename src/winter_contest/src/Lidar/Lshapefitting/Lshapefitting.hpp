@@ -2,7 +2,6 @@
 #define LSHAPEFITTING_HPP
 #include <Global/Global.hpp>
 
-
 void LShapeFitting (Lidar& st_Lidar);
 
 

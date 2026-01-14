@@ -7,6 +7,9 @@
 #include <Lidar/Euclidean/Euclidean.hpp>
 #include <Lidar/Lshapefitting/Lshapefitting.hpp>
 #include <Lidar/Costmap/Costmap.hpp>
+#include <Lidar/Kalman/Kalman.hpp>
+
+extern MultiObjectTracker g_tracker;
 
 void LidarProcess(Lidar& st_Lidar);
 

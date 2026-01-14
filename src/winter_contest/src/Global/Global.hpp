@@ -38,6 +38,7 @@
 #include <tf2_ros/transform_listener.h>
 #include <tf2_sensor_msgs/tf2_sensor_msgs.h>
 #include <geometry_msgs/TransformStamped.h>
+#include <tf2_geometry_msgs/tf2_geometry_msgs.h>
 
 using namespace std;
 
@@ -54,62 +55,73 @@ using namespace std;
 
 struct Point2D 
 {
-    double x;
-    double y;
+  double x;
+  double y;
 };
 
 struct LidarParam
 {
-    // lidar prefilter
-    float min_height = -10.0f; // ransac에 방해되지 않도록
-    float max_height = 5.0f;
-    float lidar_range = 25.0f;
+  // lidar prefilter
+  float min_height = -10.0f; // ransac에 방해되지 않도록
+  float max_height = 5.0f;
+  float lidar_range = 25.0f;
 
-    // ego 제거 ROI (cropbox) 
-    float ego_xmin = - 1.0f; 
-    float ego_xmax = 1.0f; 
-    float ego_ymin = - 1.0f;
-    float ego_ymax = 1.0f; 
-    float ego_zmin = - 10.0f;
-    float ego_zmax = 5.0f; 
+  // ego 제거 ROI (cropbox) 
+  float ego_xmin = - 1.0f; 
+  float ego_xmax = 1.0f; 
+  float ego_ymin = - 1.0f;
+  float ego_ymax = 1.0f; 
+  float ego_zmin = - 10.0f;
+  float ego_zmax = 5.0f; 
 
-    // voxel downsample
-    float voxel_leaf = 0.10f;
+  // voxel downsample
+  float voxel_leaf = 0.10f;
 
-    // RANSAC
-    float ransac_dist_thresh = 0.30f; // 평면에서 0.30m 이내면 지면(inlier)로 간주
-    float ransac_eps_angle_deg = 12.0f; // 지면 평면의 법선이 z축에서 10도 이내면 지면으로 인정 
-    int ransac_max_iter = 200; 
+  // RANSAC
+  float ransac_dist_thresh = 0.30f; // 평면에서 0.30m 이내면 지면(inlier)로 간주
+  float ransac_eps_angle_deg = 12.0f; // 지면 평면의 법선이 z축에서 10도 이내면 지면으로 인정 
+  int ransac_max_iter = 200; 
 
-    // clustering
-    float euclidean_tolerance = 0.8f; 
-    int euclidean_min_size = 5;
-    int euclidean_max_size = 2000; 
+  // clustering
+  float euclidean_tolerance = 0.8f; 
+  int euclidean_min_size = 5;
+  int euclidean_max_size = 2000; 
 
 };
 
-// Lshapefitting 사용 struct
+// Lshapefitting에서 사용하는 파라미터, L피팅 결과
 struct LidarCluster
 {
-    pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_cluster_point; // 포인트 클라우드 클러스터 1개
+  pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_cluster_point; // 포인트 클라우드 클러스터 1개
 
-    vector<Point2D> vec_Corners; // obb 직사각형 위치 
+  vector<Point2D> vec_Corners; // obb 직사각형 위치
 
-    float theta; // 최적 angle
+  float theta; // 최적 angle
 
-    float rotate_rect_min_x; // 직사각형을 축정렬했을 때 나오는 꼭짓점
-    float rotate_rect_max_x;
-    float rotate_rect_min_y;
-    float rotate_rect_max_y;
+  float rotate_rect_min_x; // 직사각형을 축정렬했을 때 나오는 꼭짓점
+  float rotate_rect_max_x;
+  float rotate_rect_min_y;
+  float rotate_rect_max_y;
 
-    float min_z;
-    float max_z;
+  float min_z;
+  float max_z;
+
+  // ---- extended kalman filter 에서 사용하는 obb 값-----
+
+  int id = -1;           // 객체 고유 ID (초기값 -1)
+  float centroid_x;
+  float centroid_y;
+  float width;
+  float length;
+  float velocity; // 추정된 속도 (EKF 결과값)
+  bool is_updated = false; // 이번 프레임에서 추적 성공 여부
 };
 
 // ========================================
 // costmap_3D AABB
 // ========================================
-struct Detection {
+struct Detection 
+{
 
   // -------------- AABB -----------------
   int id{0};
@@ -130,48 +142,69 @@ struct Detection {
   
 };
 
+// ========================================
+// kalman filter 결과값
+// ========================================
+
+struct KalmanDetection 
+{
+  int id;
+  double x;
+  double y;
+  double yaw;
+  double v;
+  double w;
+  double l;
+  bool is_confirmed;
+};
+
+
+// ======================================================
+// 
+// ======================================================
+
 struct Lidar
 {
-    LidarParam st_LidarParam;
-    LidarCluster st_LidarCluster;
-    
-    pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_input_cloud;
+  LidarParam st_LidarParam;
+  LidarCluster st_LidarCluster;
+  
+  pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_input_cloud;
 
-    // ========================
-    // vector 객체 정보
-    // ========================
+  // ========================
+  // vector 객체 정보
+  // ========================
 
-    vector<LidarCluster> vec_clusters; // 포인트 클라우드 클러스터
-    vector<Detection> vec_aabb;
+  vector<LidarCluster> vec_clusters; // 포인트 클라우드 클러스터
+  vector<Detection> vec_aabb;
 
 
-    // ========================
-    // 중간 처리 단계별 PointCloud
-    // ========================
+  // ========================
+  // 중간 처리 단계별 PointCloud
+  // ========================
 
-    pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_filterheight_cloud;
-    pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_filterrange_cloud;
+  pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_filterheight_cloud;
+  pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_filterrange_cloud;
 
-    pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_cropbox_cloud;
-    pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_voxel_cloud;
+  pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_cropbox_cloud;
+  pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_voxel_cloud;
 
-    pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_ransac_cloud;
-    pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_euclidean_cloud;
+  pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_ransac_cloud;
+  pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_euclidean_cloud;
 
-    Lidar()
-    {
-      pcl_input_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
+  Lidar()
+  {
+    pcl_input_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
 
-      pcl_filterheight_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
-      pcl_filterrange_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
+    pcl_filterheight_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
+    pcl_filterrange_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
 
-      pcl_cropbox_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
-      pcl_voxel_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
+    pcl_cropbox_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
+    pcl_voxel_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
 
-      pcl_ransac_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
-      pcl_euclidean_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
+    pcl_ransac_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
+    pcl_euclidean_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
 
-    }
+  }
 };
 
 // ========================================

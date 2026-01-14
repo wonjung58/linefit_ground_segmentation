@@ -26,4 +26,8 @@ void PublishBoundingBox (const ros::Publisher &pub_bounding_box,
 void PublishOBBLineStrip (const ros::Publisher &pub_bounding_box,
                           Lidar& st_Lidar,
                           const std_msgs::Header& header);
+
+void PublishKalman(const ros::Publisher& pub, 
+                  const std::vector<KalmanDetection>& detections, 
+                  const std_msgs::Header& header);
 #endif

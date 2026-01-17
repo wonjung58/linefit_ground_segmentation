@@ -231,6 +231,12 @@ void PublishKalman(const ros::Publisher& pub,
                   const std::vector<KalmanDetection>& detections, 
                   const std_msgs::Header& header) 
 {
+
+    ROS_INFO("Detections size: %ld", detections.size()); 
+
+    if (detections.empty()) return; // 데이터가 없으면 바로 리턴
+
+    
     visualization_msgs::MarkerArray marker_array;
     
     // 이전에 그려진 마커들을 지우기 위해 '전체 삭제' 액션을 먼저 보낼 수도 있습니다.

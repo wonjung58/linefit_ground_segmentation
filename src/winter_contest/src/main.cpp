@@ -51,6 +51,7 @@ int main(int argc, char** argv)
     pub_bounding_box = nh.advertise<visualization_msgs::MarkerArray>("/aabb", 1);
     pub_OBB_bounding_box = nh.advertise<visualization_msgs::MarkerArray>("/obb", 1);
 
+    cout << "kalman" << endl;
     pub_kalman = nh.advertise<visualization_msgs::MarkerArray>("/kalman", 1);
 
     sub = nh.subscribe("/lidar3D", 1, LidarCallback);

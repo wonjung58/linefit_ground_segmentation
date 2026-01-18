@@ -150,6 +150,7 @@ include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}/src/Lidar/Euclidean
   ${CMAKE_CURRENT_SOURCE_DIR}/src/Lidar/Lshapefitting
   ${CMAKE_CURRENT_SOURCE_DIR}/src/Lidar/Kalman
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/Lidar/Costmap
   ${CMAKE_CURRENT_SOURCE_DIR}/src/Lidar/LidarProcess
 )
 
@@ -178,6 +179,7 @@ add_executable(winter_contest
   src/Lidar/Euclidean/Euclidean.cpp 
   src/Lidar/Lshapefitting/Lshapefitting.cpp 
   src/Lidar/Kalman/Kalman.cpp
+  src/Lidar/Costmap/Costmap.cpp
   src/Lidar/LidarProcess/LidarProcess.cpp 
 )
 

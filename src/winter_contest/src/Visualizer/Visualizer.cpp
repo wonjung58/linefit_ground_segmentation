@@ -197,7 +197,9 @@ void PublishOBBLineStrip (const ros::Publisher &pub_bounding_box,
 
         visualization_msgs::Marker m;
         m.header = header;
-        m.header.frame_id = "Lidar3D";
+        // m.header.frame_id = "Lidar3D";
+        m.header.frame_id = "base_link";
+
         m.ns = "obb_filtered";
         m.id = i;
         m.type = visualization_msgs::Marker::LINE_STRIP;
@@ -213,7 +215,9 @@ void PublishOBBLineStrip (const ros::Publisher &pub_bounding_box,
             geometry_msgs::Point p;
             p.x = cluster.vec_Corners[j].x;
             p.y = cluster.vec_Corners[j].y;
-            p.z = cluster.min_z; 
+            // p.z = cluster.min_z; 
+            p.z = 1.5; 
+
             m.points.push_back(p);
         }
         m.points.push_back(m.points[0]); // 사각형 닫기
@@ -227,78 +231,78 @@ void PublishOBBLineStrip (const ros::Publisher &pub_bounding_box,
 // kalman tracking 시각화
 // =========================================================
 
-void PublishKalman(const ros::Publisher& pub, 
-                  const std::vector<KalmanDetection>& detections, 
-                  const std_msgs::Header& header) 
-{
+// void PublishKalman(const ros::Publisher& pub, 
+//                   const std::vector<KalmanDetection>& detections, 
+//                   const std_msgs::Header& header) 
+// {
 
-    ROS_INFO("Detections size: %ld", detections.size()); 
+//     ROS_INFO("Detections size: %ld", detections.size()); 
 
-    if (detections.empty()) return; // 데이터가 없으면 바로 리턴
+//     if (detections.empty()) return; // 데이터가 없으면 바로 리턴
 
     
-    visualization_msgs::MarkerArray marker_array;
+//     visualization_msgs::MarkerArray marker_array;
     
-    // 이전에 그려진 마커들을 지우기 위해 '전체 삭제' 액션을 먼저 보낼 수도 있습니다.
-    // 하지만 ID 기반 업데이트를 위해 바로 ADD를 수행합니다.
+//     // 이전에 그려진 마커들을 지우기 위해 '전체 삭제' 액션을 먼저 보낼 수도 있습니다.
+//     // 하지만 ID 기반 업데이트를 위해 바로 ADD를 수행합니다.
 
-    for (const auto& det : detections) 
-    {
-        // --- 1. ID 및 속도 텍스트 마커 ---
-        visualization_msgs::Marker text_marker;
-        text_marker.header = header;
-        text_marker.ns = "track_info";
-        text_marker.id = det.id; // 고유 ID 부여
-        text_marker.type = visualization_msgs::Marker::TEXT_VIEW_FACING;
-        text_marker.action = visualization_msgs::Marker::ADD;
+//     for (const auto& det : detections) 
+//     {
+//         // --- 1. ID 및 속도 텍스트 마커 ---
+//         visualization_msgs::Marker text_marker;
+//         text_marker.header = header;
+//         text_marker.ns = "track_info";
+//         text_marker.id = det.id; // 고유 ID 부여
+//         text_marker.type = visualization_msgs::Marker::TEXT_VIEW_FACING;
+//         text_marker.action = visualization_msgs::Marker::ADD;
         
-        // 위치: 객체 위쪽 (z축으로 약간 띄움)
-        text_marker.pose.position.x = det.x;
-        text_marker.pose.position.y = det.y;
-        text_marker.pose.position.z = 1.0; 
+//         // 위치: 객체 위쪽 (z축으로 약간 띄움)
+//         text_marker.pose.position.x = det.x;
+//         text_marker.pose.position.y = det.y;
+//         text_marker.pose.position.z = 1.0; 
         
-        text_marker.scale.z = 0.6; // 글자 크기
-        text_marker.color.r = 1.0; text_marker.color.g = 1.0; text_marker.color.b = 1.0; // 흰색
-        text_marker.color.a = 1.0;
+//         text_marker.scale.z = 0.6; // 글자 크기
+//         text_marker.color.r = 1.0; text_marker.color.g = 1.0; text_marker.color.b = 1.0; // 흰색
+//         text_marker.color.a = 1.0;
         
-        // 표시할 텍스트 (ID와 추정 속도)
-        text_marker.text = "ID: " + std::to_string(det.id) + " | V: " + std::to_string(det.v).substr(0,4) + " m/s";
-        marker_array.markers.push_back(text_marker);
+//         // 표시할 텍스트 (ID와 추정 속도)
+//         text_marker.text = "ID: " + std::to_string(det.id) + " | V: " + std::to_string(det.v).substr(0,4) + " m/s";
+//         marker_array.markers.push_back(text_marker);
 
-        // --- 2. 진행 방향 및 속도 화살표 마커 ---
-        if (std::abs(det.v) > 0.1) // 어느 정도 속도가 있을 때만 표시
-        {
-            visualization_msgs::Marker arrow_marker;
-            arrow_marker.header = header;
-            arrow_marker.ns = "velocity_arrow";
-            arrow_marker.id = det.id + 1000; // ID 중복 방지
-            arrow_marker.type = visualization_msgs::Marker::ARROW;
-            arrow_marker.action = visualization_msgs::Marker::ADD;
+//         // --- 2. 진행 방향 및 속도 화살표 마커 ---
+//         if (std::abs(det.v) > 0.1) // 어느 정도 속도가 있을 때만 표시
+//         {
+//             visualization_msgs::Marker arrow_marker;
+//             arrow_marker.header = header;
+//             arrow_marker.ns = "velocity_arrow";
+//             arrow_marker.id = det.id + 1000; // ID 중복 방지
+//             arrow_marker.type = visualization_msgs::Marker::ARROW;
+//             arrow_marker.action = visualization_msgs::Marker::ADD;
             
-            arrow_marker.pose.position.x = det.x;
-            arrow_marker.pose.position.y = det.y;
-            arrow_marker.pose.position.z = 0.2; // 바닥보다 살짝 위
+//             arrow_marker.pose.position.x = det.x;
+//             arrow_marker.pose.position.y = det.y;
+//             arrow_marker.pose.position.z = 0.2; // 바닥보다 살짝 위
 
-            // Yaw 각도를 쿼터니언으로 변환하여 방향 설정
-            tf2::Quaternion q;
-            q.setRPY(0, 0, det.yaw);
-            // 에러 방지를 위해 직접 값 대입
-            arrow_marker.pose.orientation.x = q.x();
-            arrow_marker.pose.orientation.y = q.y();
-            arrow_marker.pose.orientation.z = q.z();
-            arrow_marker.pose.orientation.w = q.w();
+//             // Yaw 각도를 쿼터니언으로 변환하여 방향 설정
+//             tf2::Quaternion q;
+//             q.setRPY(0, 0, det.yaw);
+//             // 에러 방지를 위해 직접 값 대입
+//             arrow_marker.pose.orientation.x = q.x();
+//             arrow_marker.pose.orientation.y = q.y();
+//             arrow_marker.pose.orientation.z = q.z();
+//             arrow_marker.pose.orientation.w = q.w();
 
-            // 화살표 크기 (x는 길이, y/z는 두께)
-            arrow_marker.scale.x = det.v * 1.5; // 속도에 비례한 길이
-            arrow_marker.scale.y = 0.15;
-            arrow_marker.scale.z = 0.15;
+//             // 화살표 크기 (x는 길이, y/z는 두께)
+//             arrow_marker.scale.x = det.v * 1.5; // 속도에 비례한 길이
+//             arrow_marker.scale.y = 0.15;
+//             arrow_marker.scale.z = 0.15;
 
-            // 색상 (움직이는 물체는 노란색 계열)
-            arrow_marker.color.r = 1.0; arrow_marker.color.g = 0.8; arrow_marker.color.a = 1.0;
+//             // 색상 (움직이는 물체는 노란색 계열)
+//             arrow_marker.color.r = 1.0; arrow_marker.color.g = 0.8; arrow_marker.color.a = 1.0;
 
-            marker_array.markers.push_back(arrow_marker);
-        }
-    }
+//             marker_array.markers.push_back(arrow_marker);
+//         }
+//     }
 
-    pub.publish(marker_array);
-}
+//     pub.publish(marker_array);
+// }

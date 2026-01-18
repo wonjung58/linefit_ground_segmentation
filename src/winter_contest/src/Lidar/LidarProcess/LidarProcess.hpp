@@ -9,8 +9,8 @@
 #include <Lidar/Costmap/Costmap.hpp>
 #include <Lidar/Kalman/Kalman.hpp>
 
-extern MultiObjectTracker g_tracker;
+// extern MultiObjectTracker g_tracker;
 
-void LidarProcess(Lidar& st_Lidar);
+void LidarProcess(Lidar& st_Lidar, LidarCluster& st_LidarCluster, const std_msgs::Header& header);
 
 #endif // LIDARPROCESS_H

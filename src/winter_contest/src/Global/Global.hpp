@@ -40,6 +40,10 @@
 #include <geometry_msgs/TransformStamped.h>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.h>
 
+// costmap
+#include <pcl_ros/transforms.h>
+#include <tf2/utils.h>
+
 using namespace std;
 
 // ========================= Type ========================= //
@@ -92,6 +96,8 @@ struct LidarParam
 // Lshapefitting에서 사용하는 파라미터, L피팅 결과
 struct LidarCluster
 {
+  std_msgs::Header header;
+
   pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_cluster_point; // 포인트 클라우드 클러스터 1개
 
   vector<Point2D> vec_Corners; // obb 직사각형 위치
@@ -118,7 +124,31 @@ struct LidarCluster
 };
 
 // ========================================
-// costmap_3D AABB
+// Costmap 파라미터
+// ========================================
+struct CostmapParams {
+  float resolution = 0.05f;
+  float width = 50.0f;
+  float height = 50.0f;
+  int8_t unknown_cost = -1;
+  int8_t free_cost = 0;
+  int8_t obstacle_cost = 100;
+  float inflation_radius = 0.0f;
+};
+
+// ========================================
+// 런타임 상태 (프레임마다 갱신)
+// ========================================
+struct CostmapState {
+  bool tf_ok{false};
+  LidarCluster baselink_cloud; //::PointCloud2 baselink_cloud;
+  // std::vector<Detection> detections;
+  nav_msgs::OccupancyGrid costmap;
+};
+
+
+// ========================================
+// costmap_3D AABB (aabb 대신 obb)
 // ========================================
 struct Detection 
 {
@@ -194,7 +224,7 @@ struct Lidar
   Lidar()
   {
     pcl_input_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
-
+  
     pcl_filterheight_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
     pcl_filterrange_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
 
@@ -207,27 +237,6 @@ struct Lidar
   }
 };
 
-// ========================================
-// Costmap 파라미터
-// ========================================
-struct CostmapParams {
-  float resolution = 0.05f;
-  float width = 50.0f;
-  float height = 50.0f;
-  int8_t unknown_cost = -1;
-  int8_t free_cost = 0;
-  int8_t obstacle_cost = 100;
-  float inflation_radius = 0.0f;
-};
 
-// ========================================
-// 런타임 상태 (프레임마다 갱신)
-// ========================================
-struct CostmapState {
-  bool tf_ok{false};
-  sensor_msgs::PointCloud2 baselink_cloud;
-  std::vector<Detection> detections;
-  nav_msgs::OccupancyGrid costmap;
-};
 
 #endif // GLOBAL_HPP

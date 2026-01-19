@@ -53,39 +53,25 @@ int clampToRange(int value, int min_val, int max_val) {
 // ========================================
 
 void transformLidarToBaselink(const LidarCluster& st_LidarCluster) {
-  state.tf_ok = false;
+    state.tf_ok = false;
 
     string raw_src = st_LidarCluster.header.frame_id;
     string src = normalizeFrameId(raw_src);
     string tgt = costmap_frame;
 
-  ROS_INFO("TF CHECK -> src: '%s' (raw: '%s'), tgt: '%s'", src.c_str(), raw_src.c_str(), tgt.c_str());
+    ROS_INFO("TF CHECK -> src: '%s' (raw: '%s'), tgt: '%s'", src.c_str(), raw_src.c_str(), tgt.c_str());
 
     if (src.empty()) {
         ROS_ERROR("TF ABORT: Source frame is EMPTY! Did you fill the header?");
         return; 
     }
 
-  if (src == tgt) {
-    state.baselink_cloud = st_LidarCluster; //state.baselink_cloud 타입 : LidarCluster
-    state.tf_ok = true;
-    return;
-  }
+    if (src == tgt) {
+      state.baselink_cloud = st_LidarCluster; //state.baselink_cloud 타입 : LidarCluster
+      state.tf_ok = true;
+      return;
+    }
 
-  // sensormsgs 형이 아니라 LidarCluster 형을 사용하려면 struct 멤버 변수들을 하나씩 변환해주는 걸 구현해야. 
-//   try {
-//     if (!tfBuffer) {
-//       ROS_WARN_THROTTLE(1.0, "tfBuffer is null. Did you call initCostmapModule()?");
-//       state.tf_ok = false;
-//       return;
-//     }
-
-//     geometry_msgs::TransformStamped tf =
-//         tfBuffer->lookupTransform(tgt, src, ros::Time(0), ros::Duration(0.05));
-
-//     tf2::doTransform(st_LidarCluster, state.baselink_cloud, tf);
-//     state.tf_ok = true;
-//   }
     try 
     {
         if (!tfBuffer) {
@@ -252,7 +238,6 @@ bool isPointInPolygon(int x, int y, const vector<pair<int, int>>& polygon) {
         }
     }
     return inside;
-    cout << "is Point in polygon" << endl;
 }
 
 // ========================================

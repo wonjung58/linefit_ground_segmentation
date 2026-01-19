@@ -45,7 +45,7 @@ int main(int argc, char** argv)
     ros::init(argc, argv, "LidarNode");
     ros::NodeHandle nh;
 
-    initCostmapModule(nh); // 여기서 딱 한 번 초기화!
+    initCostmapModule(nh); 
 
     ros::Rate loop_rate(10);
 

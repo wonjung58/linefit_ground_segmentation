@@ -107,7 +107,7 @@ void LshapefittingProcess::Calculate_Closeness (
     int HullSize = (int) vec_Convexhull_Points.size();
 
     for (int i = 0; i < HullSize; i++)
-    // convexhull 의 한 엣지에 대해
+    // convexhull 의 한 엣지에 대해 score를 매겨서 가장 높은 score를
     {
         // 1. 후보 각도 구하기 (Convex Hull의 변 방향)
         Point2D p1 = vec_Convexhull_Points[i];

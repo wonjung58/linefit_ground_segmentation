@@ -12,9 +12,12 @@ void LidarProcess(Lidar& st_Lidar, LidarCluster& st_LidarCluster, const std_msgs
     Euclidean(st_Lidar);
     LShapeFitting(st_Lidar);
 
-    st_LidarCluster.header = header;
+    for (LidarCluster& cluster : st_Lidar.vec_clusters)
+    {
+        cluster.header = header;
+    }
     
-    Costmap(st_LidarCluster);
+    Costmap(st_Lidar, header.stamp);
 
     // =============================================================================
     // kalman

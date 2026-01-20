@@ -197,8 +197,7 @@ void PublishOBBLineStrip (const ros::Publisher &pub_bounding_box,
 
         visualization_msgs::Marker m;
         m.header = header;
-        // m.header.frame_id = "Lidar3D";
-        m.header.frame_id = "base_link";
+        m.header.frame_id = "Lidar3D";
 
         m.ns = "obb_filtered";
         m.id = i;
@@ -215,8 +214,8 @@ void PublishOBBLineStrip (const ros::Publisher &pub_bounding_box,
             geometry_msgs::Point p;
             p.x = cluster.vec_Corners[j].x;
             p.y = cluster.vec_Corners[j].y;
-            // p.z = cluster.min_z; 
-            p.z = 1.5; 
+            p.z = cluster.min_z; 
+            // p.z = 1.5; 
 
             m.points.push_back(p);
         }

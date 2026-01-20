@@ -36,6 +36,7 @@
 // TF2
 #include <tf2_ros/buffer.h>
 #include <tf2_ros/transform_listener.h>
+#include <tf2_ros/transform_broadcaster.h>
 #include <tf2_sensor_msgs/tf2_sensor_msgs.h>
 #include <geometry_msgs/TransformStamped.h>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.h>
@@ -43,6 +44,7 @@
 // costmap
 #include <pcl_ros/transforms.h>
 #include <tf2/utils.h>
+#include <tf2/LinearMath/Quaternion.h>
 
 using namespace std;
 
@@ -133,7 +135,7 @@ struct CostmapParams {
   int8_t unknown_cost = -1;
   int8_t free_cost = 0;
   int8_t obstacle_cost = 100;
-  float inflation_radius = 0.0f;
+  float inflation_radius = 2.0f;
 };
 
 // ========================================
@@ -197,6 +199,8 @@ struct Lidar
 {
   LidarParam st_LidarParam;
   LidarCluster st_LidarCluster;
+
+  // std_msgs::Header header;
   
   pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_input_cloud;
 

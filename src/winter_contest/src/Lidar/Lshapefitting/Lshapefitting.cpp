@@ -269,16 +269,25 @@ void LshapefittingProcess::Calculate_Process (LidarCluster& st_LidarCluster)
         {BestMaxX, BestMinY}
     };
 
-    for (int i = 0; i < 4; i++) 
+    float w = BestMaxX - BestMinX;
+    float l = BestMaxY - BestMinY;
+
+    st_LidarCluster.width = min( w, l);
+    st_LidarCluster.length = max( w, l);
+    
+    if (!((st_LidarCluster.width > 0.01f && st_LidarCluster.width < 1.5f ) && st_LidarCluster.length > 3.0f)) 
     {
-        float local_x = local_corners[i][0]; 
-        float local_y = local_corners[i][1];
+        for (int i = 0; i < 4; i++) 
+        {
+            float local_x = local_corners[i][0]; 
+            float local_y = local_corners[i][1];
 
-        float global_x = local_x * Cos - local_y * Sin;
-        float global_y = local_x * Sin + local_y * Cos;
+            float global_x = local_x * Cos - local_y * Sin;
+            float global_y = local_x * Sin + local_y * Cos;
 
-        st_LidarCluster.vec_Corners[i].x = global_x;
-        st_LidarCluster.vec_Corners[i].y = global_y;
+            st_LidarCluster.vec_Corners[i].x = global_x;
+            st_LidarCluster.vec_Corners[i].y = global_y;
+        }
     }
 
     // OBB 중심점, width, length 계산
@@ -288,8 +297,7 @@ void LshapefittingProcess::Calculate_Process (LidarCluster& st_LidarCluster)
     st_LidarCluster.centroid_x = local_centroid_x * Cos - local_centroid_y * Sin;
     st_LidarCluster.centroid_y = local_centroid_x * Sin + local_centroid_y * Cos;
 
-    st_LidarCluster.width = BestMaxX - BestMinX;
-    st_LidarCluster.length = BestMaxY - BestMinY;
+
 }
 
 // ===============================================================================

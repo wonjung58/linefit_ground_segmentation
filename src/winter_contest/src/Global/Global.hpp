@@ -85,7 +85,7 @@ struct LidarParam
 
   // RANSAC
   float ransac_dist_thresh = 0.30f; // 평면에서 0.30m 이내면 지면(inlier)로 간주
-  float ransac_eps_angle_deg = 12.0f; // 지면 평면의 법선이 z축에서 10도 이내면 지면으로 인정 
+  float ransac_eps_angle_deg = 12.0f; // 지면 평면의 법선이 z축에서 *도 이내면 지면으로 인정 
   int ransac_max_iter = 200; 
 
   // clustering
@@ -131,7 +131,7 @@ struct LidarCluster
 struct CostmapParams {
   float resolution = 0.05f;
   float width = 50.0f;
-  float height = 50.0f;
+  float height = 28.0f;
   int8_t unknown_cost = -1;
   int8_t free_cost = 0;
   int8_t obstacle_cost = 100;

@@ -223,7 +223,7 @@ struct Lidar
   // 중간 처리 단계별 PointCloud
   // ========================
 
-  pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_filterheight_cloud;
+  // pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_filterheight_cloud;
   pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_filterrange_cloud;
 
   pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_cropbox_cloud;
@@ -236,7 +236,7 @@ struct Lidar
   {
     pcl_input_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
   
-    pcl_filterheight_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
+    // pcl_filterheight_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
     pcl_filterrange_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);
 
     pcl_cropbox_cloud.reset(new pcl::PointCloud<pcl::PointXYZI>);

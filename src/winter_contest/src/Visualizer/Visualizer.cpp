@@ -239,7 +239,7 @@ void PublishHeading(const ros::Publisher& pub_heading,
       arrow.points.clear();
 
       // ------- data 출력 확인 ----------
-      cout << "heading 시각화 : " << cluster.heading_direction_x << endl; 
+      // cout << "heading 시각화 : " << cluster.heading_direction_x << endl; 
       // gooood
 
       if (cluster.pcl_cluster_point->empty()) continue;
@@ -269,7 +269,7 @@ void PublishHeading(const ros::Publisher& pub_heading,
       arrow.points.push_back(end);
 
       // ------- data 출력 확인 ----------
-      cout << "arrow point : " << arrow << endl;
+      // cout << "arrow point : " << arrow << endl;
       // goooood
 
       // 3. 화살표 두께 및 색상 설정
@@ -288,7 +288,7 @@ void PublishHeading(const ros::Publisher& pub_heading,
     pub_heading.publish(msg_marker_array);
 
     // ------- data 출력 확인 ----------
-    cout << "pub_heading (visualizer.cpp) : " << msg_marker_array << endl;
+    // cout << "pub_heading (visualizer.cpp) : " << msg_marker_array << endl;
     // goood
 }
 

@@ -302,7 +302,7 @@ void LshapefittingProcess::Calculate_Process (LidarCluster& st_LidarCluster)
     // 방향 자체는 잘 잡으니깐, 어디가 차량 전방인지만 고정하면 된다. 
     // -> 거리 기반 데이터 연관 구현. "지금 이 위치에 있는 클러스터는, 이전 프레임에서 가장 가까운 곳에 있던 클러스터와 같은 클러스터일 것이다."
     
-    if (!((st_LidarCluster.width > 0.01f && st_LidarCluster.width < 1.5f ) && st_LidarCluster.length > 3.0f)) 
+    if (!((st_LidarCluster.width > 0.01f && st_LidarCluster.width < 1.0f ) && st_LidarCluster.length > 3.0f)) 
     {
         for (int i = 0; i < 4; i++) 
         {

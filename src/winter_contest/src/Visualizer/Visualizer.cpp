@@ -261,8 +261,8 @@ void PublishHeading(const ros::Publisher& pub_heading,
 
       // 2. 화살표의 끝점 (중심점에서 heading 방향)
       geometry_msgs::Point end;
-      end.x = start.x + cluster.heading_direction_x * cluster.length;
-      end.y = start.y + cluster.heading_direction_y * cluster.length;
+      end.x = start.x + cluster.heading_direction_x * cluster.length * 0.5;
+      end.y = start.y + cluster.heading_direction_y * cluster.length * 0.5;
       end.z = 0.5;
 
       arrow.points.push_back(start);
@@ -290,7 +290,6 @@ void PublishHeading(const ros::Publisher& pub_heading,
     // ------- data 출력 확인 ----------
     cout << "pub_heading (visualizer.cpp) : " << msg_marker_array << endl;
     // goood
-    // 근데 왜 pub-heading 토픽은 비어있노
 }
 
 // =========================================================

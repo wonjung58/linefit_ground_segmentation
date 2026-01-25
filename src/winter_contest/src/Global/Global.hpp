@@ -106,12 +106,12 @@ struct LidarCluster
   float min_z;
   float max_z;
 
-  // ---- extended kalman filter 에서 사용하는 obb 값-----
-
   float heading_theta;
   float heading_direction_x;
   float heading_direction_y;
 
+  float pre_centroid_x;
+  float pre_centroid_y;
   float centroid_x;
   float centroid_y;
   float width;

@@ -112,8 +112,9 @@ struct LidarCluster
 
   float pre_centroid_x;
   float pre_centroid_y;
-  float centroid_x;
+  float centroid_x; // 현재 프레임 OBB의 중심점
   float centroid_y;
+
   float width;
   float length;
  

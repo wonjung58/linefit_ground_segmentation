@@ -283,8 +283,11 @@ void LshapefittingProcess::Calculate_Process (LidarCluster& st_LidarCluster)
         {BestMaxX, BestMinY}
     };
 
-    float w = BestMaxX - BestMinX;
-    float l = BestMaxY - BestMinY;
+    // === ** 변수명 수정 필요 ** ===
+    // 수정 사항 : x 값을 length로 나타내게끔
+
+    float w = BestMaxX - BestMinX; // l
+    float l = BestMaxY - BestMinY; // w
 
     if (w > l) {
         st_LidarCluster.heading_theta = BestTheta; // rviz의 x축 (length) 이 길면 그대로

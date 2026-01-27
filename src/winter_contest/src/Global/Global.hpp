@@ -59,8 +59,8 @@ struct LidarParam
   // 주변 환경 제거 ROI
   float lidar_range_xmin = -25.0f;
   float lidar_range_xmax = 25.0f;
-  float lidar_range_ymin = -7.0f;
-  float lidar_range_ymax = 7.0f;
+  float lidar_range_ymin = -15.0f;
+  float lidar_range_ymax = 15.0f;
   float lidar_range_zmin = -10.0f;
   float lidar_range_zmax = 5.0f;
 
@@ -129,7 +129,7 @@ struct LidarCluster
 struct CostmapParams {
   float resolution = 0.05f;
   float width = 50.0f; //차량 전방 방향
-  float height = 15.0f; //차량 좌우 방향
+  float height = 30.0f; //차량 좌우 방향
   int8_t unknown_cost = -1;
   int8_t free_cost = 0;
   int8_t obstacle_cost = 100;

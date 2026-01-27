@@ -98,10 +98,10 @@ struct LidarCluster
 
   float theta; // 최적 angle
 
-  float rotate_rect_min_x; // 직사각형을 축정렬했을 때 나오는 꼭짓점
-  float rotate_rect_max_x;
-  float rotate_rect_min_y;
-  float rotate_rect_max_y;
+  // float rotate_rect_min_x; // 직사각형을 축정렬했을 때 나오는 꼭짓점 (필요 x)
+  // float rotate_rect_max_x;
+  // float rotate_rect_min_y;
+  // float rotate_rect_max_y;
 
   float min_z;
   float max_z;

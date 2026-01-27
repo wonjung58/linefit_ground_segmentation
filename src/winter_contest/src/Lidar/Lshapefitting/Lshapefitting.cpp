@@ -283,13 +283,10 @@ void LshapefittingProcess::Calculate_Process (LidarCluster& st_LidarCluster)
         {BestMaxX, BestMinY}
     };
 
-    // === ** 변수명 수정 필요 ** ===
-    // 수정 사항 : x 값을 length로 나타내게끔
+    float l = BestMaxX - BestMinX;
+    float w = BestMaxY - BestMinY;
 
-    float w = BestMaxX - BestMinX; // l
-    float l = BestMaxY - BestMinY; // w
-
-    if (w > l) {
+    if (w < l) {
         st_LidarCluster.heading_theta = BestTheta; // rviz의 x축 (length) 이 길면 그대로
     }
     else {
@@ -299,11 +296,6 @@ void LshapefittingProcess::Calculate_Process (LidarCluster& st_LidarCluster)
     st_LidarCluster.width = min( w, l);
     st_LidarCluster.length = max( w, l);
 
-    // 여기까지 w 는 rviz의 x축값. w 가 내가 생각한 length 인 것. 차량 정면 방향. 그래서 heading = BestTheta. 
-    
-    // 지금 차량 전방, 후방 방향이 고정되어 있지 않아서 방향 벡터가 앞뒤로 막 튄다. 
-    // 방향 자체는 잘 잡으니깐, 어디가 차량 전방인지만 고정하면 된다. 
-    // -> 거리 기반 데이터 연관 구현. "지금 이 위치에 있는 클러스터는, 이전 프레임에서 가장 가까운 곳에 있던 클러스터와 같은 클러스터일 것이다."
     
     if (!((st_LidarCluster.width > 0.01f && st_LidarCluster.width < 1.0f ) && st_LidarCluster.length > 3.0f)) 
     {

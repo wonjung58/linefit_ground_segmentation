@@ -75,7 +75,7 @@ struct LidarParam
   // voxel downsample
   float voxel_leaf = 0.10f;
 
-  // RANSAC
+  // ransac
   float ransac_dist_thresh = 0.2f; // 평면에서 0.30m 이내면 지면(inlier)로 간주
   float ransac_eps_angle_deg = 15.0f; // 지면 평면의 법선이 z축에서 *도 이내면 지면으로 인정 
   int ransac_max_iter = 300; 
@@ -97,12 +97,6 @@ struct LidarCluster
   vector<Point2D> vec_Corners; // obb 직사각형 위치
 
   float theta; // 최적 angle
-
-  // float rotate_rect_min_x; // 직사각형을 축정렬했을 때 나오는 꼭짓점 (필요 x)
-  // float rotate_rect_max_x;
-  // float rotate_rect_min_y;
-  // float rotate_rect_max_y;
-
   float min_z;
   float max_z;
 

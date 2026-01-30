@@ -8,5 +8,6 @@
         "/home/autonav/aim_ws/devel/lib/python3/dist-packages",
         "/home/autonav/catkin_ws/devel/lib/python3/dist-packages",
         "/opt/ros/noetic/lib/python3/dist-packages"
-    ]
+    ],
+    "cmake.sourceDirectory": "/home/autonav/aim_ws/src/morai_msgs"
 }

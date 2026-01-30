@@ -267,6 +267,7 @@ void fillLShapePolygon(nav_msgs::OccupancyGrid &costmap,
     int gx0, gy0, gx1, gy1;
     convertBaselinkToGrid(costmap, min_x - inflation, min_y - inflation, gx0, gy0);
     convertBaselinkToGrid(costmap, max_x + inflation, max_y + inflation, gx1, gy1);
+    // inflation 이 OBB 영역을 효율적으로 찾기 위해 AABB를 찾는 데에 사용되고 있었네
 
     // 경계 클램핑
     gx0 = max(0, gx0); 

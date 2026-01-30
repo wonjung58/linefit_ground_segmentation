@@ -1,4 +1,4 @@
-#include <Global/Global.hpp>
+ #include <Global/Global.hpp>
 #include <Lidar/LidarProcess/LidarProcess.hpp>
 #include <Visualizer/Visualizer.hpp>
 #include <Lidar/Costmap/Costmap.hpp>

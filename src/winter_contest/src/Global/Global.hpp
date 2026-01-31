@@ -46,6 +46,10 @@
 #include <tf2/utils.h>
 #include <tf2/LinearMath/Quaternion.h>
 
+// B-Spline
+#include <pcl/surface/on_nurbs/fitting_curve_2d.h>
+#include <pcl/surface/on_nurbs/triangulation.h>
+
 using namespace std;
 
 struct Point2D 
@@ -95,6 +99,7 @@ struct LidarCluster
   pcl::PointCloud<pcl::PointXYZI>::Ptr pcl_cluster_point; // 포인트 클라우드 클러스터 1개
 
   vector<Point2D> vec_Corners; // obb 직사각형 위치
+  vector<Point2D> vec_Convexhull_Points; // convex hull 정점
 
   float theta; // 최적 angle
   float min_z;

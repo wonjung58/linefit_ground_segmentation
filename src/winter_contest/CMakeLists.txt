@@ -24,7 +24,10 @@ find_package(catkin REQUIRED COMPONENTS
 )
 
 ## System dependencies are found with CMake's conventions
-find_package(PCL REQUIRED)
+find_package(PCL REQUIRED COMPONENTS
+  common io surface
+)
+
 find_package(Eigen3 REQUIRED)
 
 catkin_package(
@@ -152,6 +155,8 @@ include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}/src/Lidar/Kalman
   ${CMAKE_CURRENT_SOURCE_DIR}/src/Lidar/Costmap
   ${CMAKE_CURRENT_SOURCE_DIR}/src/Lidar/LidarProcess
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/Lidar/BSpline
+
 )
 
 add_definitions(${PCL_DEFINITIONS})
@@ -181,6 +186,8 @@ add_executable(winter_contest
   src/Lidar/Kalman/Kalman.cpp
   src/Lidar/Costmap/Costmap.cpp
   src/Lidar/LidarProcess/LidarProcess.cpp 
+  src/Lidar/BSpline/BSpline.cpp 
+
 )
 
 ## Rename C++ executable without prefix

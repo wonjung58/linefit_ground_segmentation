@@ -7,7 +7,6 @@
       },
       "includePath": [
         "/home/autonav/aim_ws/devel/include/**",
-        "/home/autonav/aim_ws/devel/include/**",
         "/opt/ros/noetic/include/**",
         "/home/autonav/aim_ws/src/racecar/ackermann_cmd_mux/include/**",
         "/home/autonav/aim_ws/src/lattice_planner_morai/include/**",
@@ -19,7 +18,7 @@
       ],
       "name": "ROS",
       "intelliSenseMode": "gcc-x64",
-      "compilerPath": "/usr/bin/gcc",
+      "compilerPath": "/usr/bin/g++",
       "cStandard": "gnu11",
       "cppStandard": "c++14"
     }

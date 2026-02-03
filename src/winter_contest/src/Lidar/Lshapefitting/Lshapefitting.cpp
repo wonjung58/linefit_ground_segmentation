@@ -224,7 +224,7 @@ void LshapefittingProcess::Calculate_Process (LidarCluster& st_LidarCluster)
     // 2. Convex Hull 정점 반환
     // =========================
 
-    vector<Point2D> vec_Convexhull_P = Calculate_ConvexHull(vec_Points); // convex hull 정점이 vector에 저장
+    st_LidarCluster.vec_Convexhull_Points = Calculate_ConvexHull(vec_Points); // convex hull 정점이 vector에 저장
 
     // =========================
     // 3. Convex Hull Area (AreaHull) 계산
@@ -235,8 +235,8 @@ void LshapefittingProcess::Calculate_Process (LidarCluster& st_LidarCluster)
     
     for(int i = 0; i < HullSize; i++)
     {
-        AreaHull += (vec_Convexhull_P[i].x * vec_Convexhull_P[(i+1) % HullSize].y) 
-                    - (vec_Convexhull_P[(i+1) % HullSize].x * vec_Convexhull_P[i].y);
+        AreaHull += (st_LidarCluster.vec_Convexhull_Points[i].x * st_LidarCluster.vec_Convexhull_Points[(i+1) % HullSize].y) 
+                    - (st_LidarCluster.vec_Convexhull_Points[(i+1) % HullSize].x * st_LidarCluster.vec_Convexhull_Points[i].y);
     }
 
     AreaHull = abs(AreaHull) * 0.5;
@@ -255,7 +255,7 @@ void LshapefittingProcess::Calculate_Process (LidarCluster& st_LidarCluster)
 
     LshapefittingProcess Closeness_Process;
 
-    Closeness_Process.Calculate_Closeness(vec_Points, vec_Convexhull_P, BestTheta, BestAreaOBB, BestMinX, BestMaxX, BestMinY, BestMaxY, AreaHull);
+    Closeness_Process.Calculate_Closeness(vec_Points, st_LidarCluster.vec_Convexhull_Points, BestTheta, BestAreaOBB, BestMinX, BestMaxX, BestMinY, BestMaxY, AreaHull);
 
     // =========================
     // 5. OBB pose, centroid etc 계산

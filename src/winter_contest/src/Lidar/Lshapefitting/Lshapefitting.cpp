@@ -231,7 +231,7 @@ void LshapefittingProcess::Calculate_Process (LidarCluster& st_LidarCluster)
     // =========================
 
     float AreaHull = 0.0;
-    int HullSize = (int)vec_Convexhull_P.size();
+    int HullSize = (int)st_LidarCluster.vec_Convexhull_Points.size();
     
     for(int i = 0; i < HullSize; i++)
     {
